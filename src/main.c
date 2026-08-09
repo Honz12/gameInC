@@ -1,20 +1,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include <unistd.h>
 #include "surfaces.c"
 
 
 typedef struct
 {
-    long unsigned int tick;
+    unsigned int tick;
 } GameData;
 
 
-void renderGame(SurfaceData* window)
+void renderGame(SurfaceData* window, GameData* game_data)
 {
     for (int i = 0; i < (window->width * window->height); i++)
     {
-        surfaceSetChar(window, '#', i, 0);
+        surfaceSetChar(window, ((i + game_data->tick) % 11 == 0) ? '#' : ' ', i, 0);
     }
 }
 
@@ -27,14 +28,18 @@ int main()
 
     // Init window
 
-    SurfaceData* window = initSurface(40, 20);
+    SurfaceData* window = initSurface(60, 30);
 
     // Game code ...
     
-    if (true)
+    while (true)
     {
-        renderGame(window);
+        renderGame(window, game_data);
+        printf("\x1b[H");
         surfaceDump(window);
+        printf("TICK: %d\n", game_data->tick);
+        game_data->tick++;
+        usleep(10000);
     }
 
     // Free all allocated memory

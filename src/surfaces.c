@@ -41,24 +41,24 @@ void surfaceSetChar(SurfaceData* surf, char c, int x, int y)
 
 void surfaceDump(SurfaceData* surf)
 {
-    char* surfaceDumpString = malloc((surf->charBufferSize + surf->height + 1) * sizeof(char));
+    // Allocate space for characters + newlines per row + null terminator
+    int totalDumpSize = surf->charBufferSize + surf->height + 1;
+    char* surfaceDumpString = malloc(totalDumpSize * sizeof(char));
 
-    for (int i = 0; i <= surf->charBufferSize; i++)
+    int writeIdx = 0;
+
+    for (int y = 0; y < surf->height; y++)
     {
-        if (i == surf->charBufferSize)
+        for (int x = 0; x < surf->width; x++)
         {
-            surfaceDumpString[i] = '\0'; // null terminator
+            int readIdx = x + y * surf->width;
+            surfaceDumpString[writeIdx++] = surf->chars[readIdx];
         }
-        else if (i != 0 && i % surf->width == 0)
-        {
-            surfaceDumpString[i] = '\n';
-        }
-        else
-        {
-            surfaceDumpString[i] = surf->chars[i];
-        }
+        surfaceDumpString[writeIdx++] = '\n'; // Add newline at the end of every row
     }
     
+    surfaceDumpString[writeIdx] = '\0'; // Null-terminate string
+
     printf("%s", surfaceDumpString);
 
     free(surfaceDumpString);
