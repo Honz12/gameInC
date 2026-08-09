@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
+#include "surfaces.c"
 
 
 typedef struct
@@ -8,45 +9,12 @@ typedef struct
     long unsigned int tick;
 } GameData;
 
-typedef struct
-{
-    int width;
-    int height;
-    char* chars;
-    char* colors;
-} SurfaceData;
-
-SurfaceData* initSurface(int width, int height)
-{
-    SurfaceData* surf = malloc(sizeof(SurfaceData));
-    surf->chars = malloc(width * height * sizeof(char));
-    surf->colors = malloc(width * height * sizeof(char));
-    return surf;
-}
-
-void printAnsiColor(int color, bool isFore)
-{
-    if (isFore)
-    {
-        printf("\x1b[%dm", (color & 0xF0) + (color >= 8 ? 90 : 30));
-    }
-    else
-    {
-        printf("\x1b[%dm", (color & 0x0F) + (color >= 8 ? 100 : 40));
-    }
-}
 
 void renderGame(SurfaceData* window)
 {
-    char* v = window->chars;
-    char* c = window->colors;
-    
     for (int i = 0; i < (window->width * window->height); i++)
     {
-        *v = '.';
-        *c = 0xF0;
-        v++;
-        c++;
+        surfaceSetChar(window, '#', i, 0);
     }
 }
 
@@ -63,8 +31,14 @@ int main()
 
     // Game code ...
     
-    while (true)
+    if (true)
     {
         renderGame(window);
+        surfaceDump(window);
     }
+
+    // Free all allocated memory
+
+    freeSurface(window);
+    free(game_data);
 }
